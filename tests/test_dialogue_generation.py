@@ -6,32 +6,13 @@ import types
 import unittest
 import unittest.mock
 
-import httpx2
 import tenacity
 from agents.run import DEFAULT_MAX_TURNS
-from openai import APIStatusError
 
 from ui.pages import dialogue_generation
 
 
 class DialogueGenerationTests(unittest.TestCase):
-    def test_payment_required_is_not_retried(self) -> None:
-        request = httpx2.Request("POST", "https://example.test/v1/chat/completions")
-        error = APIStatusError(
-            "Payment Required",
-            response=httpx2.Response(402, request=request),
-            body=None,
-        )
-        call = unittest.mock.Mock(side_effect=error)
-        retry = dialogue_generation.RETRY_REQUEST(call).retry_with(
-            wait=tenacity.wait_none(), stop=tenacity.stop_after_attempt(2)
-        )
-
-        with self.assertRaises(APIStatusError):
-            retry()
-
-        call.assert_called_once_with()
-
     def test_all_30_dialogues_overlap_and_keep_separate_histories(self) -> None:
         jobs = [f"scenario-{index:02d}" for index in range(30)]
         sessions = {}

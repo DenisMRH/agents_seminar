@@ -16,23 +16,15 @@ import streamlit as st
 import tenacity
 from agents import SQLiteSession
 from deepeval.test_case import ConversationalTestCase, Turn
-from openai import APIStatusError
 
 from travel_agent import runner
 from ui import agent_session
 
 logger = logging.getLogger(__name__)
 
-
-def _can_retry(error: BaseException) -> bool:
-    if isinstance(error, NotImplementedError):
-        return False
-    return not isinstance(error, APIStatusError) or error.status_code != 402
-
-
 RETRY_REQUEST = tenacity.retry(
     stop=tenacity.stop_never,
-    retry=tenacity.retry_if_exception(_can_retry),
+    retry=tenacity.retry_if_not_exception_type(NotImplementedError),
     wait=tenacity.wait_exponential_jitter(multiplier=2, max=60),
     before_sleep=tenacity.before_sleep_log(
         logger,
@@ -213,14 +205,9 @@ def main() -> None:
                         dataset_name,
                         agent_name=agent_name,
                     )
-            except Exception as error:
+            except Exception:
                 logger.exception("Не удалось завершить генерацию и сохранение")
-                if isinstance(error, APIStatusError) and error.status_code == 402:
-                    st.error(
-                        "LiteLLM вернул HTTP 402. Для продолжения нужен доступ к модели."
-                    )
-                else:
-                    st.error("Генерация остановлена. Проверь подключение и логи.")
+                st.error("Генерация остановлена. Проверь подключение и логи.")
 
     if "dialogue_dataset_count" in st.session_state:
         dataset_agent_name = st.session_state.get(

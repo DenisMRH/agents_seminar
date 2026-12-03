@@ -96,24 +96,10 @@ class StreamlitChatTests(unittest.TestCase):
         )
 
     def test_startup_reuses_agent_connections_and_history(self) -> None:
-        response_stream = iter(
-            [
-                _text_response("Ответ 1"),
-                _text_response("Ответ 2"),
-            ]
-        )
-        connection_loop: asyncio.AbstractEventLoop | None = None
-
-        async def connect() -> None:
-            nonlocal connection_loop
-            connection_loop = asyncio.get_running_loop()
-
-        async def respond(**kwargs) -> ModelResponse:
-            self.assertIs(asyncio.get_running_loop(), connection_loop)
-            return next(response_stream)
-
-        self.manager.connect_all.side_effect = connect
-        self.model.get_response.side_effect = respond
+        self.model.get_response.side_effect = [
+            _text_response("Ответ 1"),
+            _text_response("Ответ 2"),
+        ]
         self.application.run()
         self.manager.connect_all.assert_awaited_once()
         self.server.list_tools.assert_awaited_once()

@@ -5,8 +5,8 @@ from agents import Agent, RunConfig
 from agents.items import TResponseInputItem
 from agents.mcp import MCPServer
 
-from travel_agent.patterns._workflow import WorkflowAgent, run_stage
 from travel_agent.patterns.react import create_react_agent
+from travel_agent.runner import WorkflowAgent, run_stage
 
 MAX_STEPS = 3
 

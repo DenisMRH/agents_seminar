@@ -1,9 +1,37 @@
 import agents
-from agents import Agent, Session
+from agents import Agent, RunConfig, Session
 from agents.items import TResponseInputItem
 from agents.run import DEFAULT_MAX_TURNS
 
-from travel_agent.patterns._workflow import WorkflowAgent
+
+class WorkflowAgent(Agent):
+    """Агент с заданной последовательностью этапов."""
+
+    async def respond(
+        self,
+        history: list[TResponseInputItem],
+        *,
+        max_turns: int,
+        run_config: RunConfig,
+    ) -> str:
+        raise NotImplementedError
+
+
+async def run_stage(
+    agent: Agent,
+    messages: list[TResponseInputItem],
+    *,
+    max_turns: int,
+    run_config: RunConfig,
+) -> str:
+    """Выполнить этап без записи в историю диалога."""
+    result = await agents.Runner.run(
+        agent,
+        messages,
+        max_turns=max_turns,
+        run_config=run_config,
+    )
+    return str(result.final_output)
 
 
 async def run_agent(
